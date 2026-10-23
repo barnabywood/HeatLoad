@@ -84,6 +84,10 @@ struct HomeView: View {
         watchSync.isWatchReady
     }
 
+    private var deviceReady: Bool {
+        watchReady || (garmin.hasSelectedDevice && garmin.isAppInstalled)
+    }
+
     private var deleteFailureAlertPresented: Binding<Bool> {
         Binding(
             get: { deleteFailureMessage != nil },
@@ -143,8 +147,16 @@ struct HomeView: View {
                 sessionsCompleted: trial.sessionsCompleted,
                 hasUnlocked: trial.hasUnlocked
             )
+            syncGarminConfiguration()
         })
-        let routed = AnyView(garminChanged.modifier(RouteNotificationModifier { route in handleNotificationRoute(route) }))
+        let garminInstalledChanged = AnyView(garminChanged.onChange(of: garmin.isAppInstalled) { _, _ in
+            GarminCompanionManager.shared.sendEntitlement(
+                sessionsCompleted: trial.sessionsCompleted,
+                hasUnlocked: trial.hasUnlocked
+            )
+            syncGarminConfiguration()
+        })
+        let routed = AnyView(garminInstalledChanged.modifier(RouteNotificationModifier { route in handleNotificationRoute(route) }))
         let timerEditing = AnyView(routed.modifier(TimerEditAlertModifier(isPresented: editingAlertPresented, input: $editingMinutesInput, onSave: { saveEditedPreset() })))
         let deleteConfirmation = AnyView(timerEditing.alert(isPresented: $showingDeleteConfirmation) {
             Alert(
@@ -274,7 +286,7 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                 }
 
-                if !watchSync.isWatchAppInstalled {
+                if shouldShowWatchStatus {
                     watchStatusPanel
                 }
 
@@ -438,6 +450,19 @@ struct HomeView: View {
     }
 
     private var watchStatusDetail: String {
+        // A selected Garmin companion takes priority over the Apple Watch
+        // status. This prevents Garmin users from seeing an Apple Watch
+        // installation warning when their Garmin is the active companion.
+        if garmin.hasSelectedDevice {
+            if !garmin.isAppInstalled {
+                return L10n.string("garmin.install_app")
+            }
+            if !garmin.isAvailable {
+                return L10n.string("garmin.connect_watch")
+            }
+            return L10n.string("watch.status.ready_detail")
+        }
+
         guard WCSession.isSupported() else {
             return L10n.string("watch.status.unsupported")
         }
@@ -455,6 +480,19 @@ struct HomeView: View {
         }
 
         return L10n.string("watch.status.ready_detail")
+    }
+
+    private var shouldShowWatchStatus: Bool {
+        if garmin.hasSelectedDevice {
+            return !garmin.isAppInstalled
+        }
+        return watchSync.isPaired && !watchSync.isWatchAppInstalled
+    }
+
+    private var trialWatchRequiredMessage: String {
+        garmin.hasSelectedDevice
+            ? L10n.string("garmin.install_app")
+            : L10n.string("trial.watch_required")
     }
 
     private var hero: some View {
@@ -488,7 +526,7 @@ struct HomeView: View {
 
                 Spacer()
 
-                Text(watchReady ? L10n.string("timer.edit_hint") : L10n.string("timer.edit_disabled_hint"))
+                Text(deviceReady ? L10n.string("timer.edit_hint") : L10n.string("timer.edit_disabled_hint"))
                     .font(AppTheme.bodyFont(12))
                     .foregroundStyle(.white.opacity(0.82))
                     .multilineTextAlignment(.trailing)
@@ -509,7 +547,7 @@ struct HomeView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(AppTheme.steam)
                     .font(AppTheme.accentFont(14))
-                    .disabled(!watchReady)
+                    .disabled(!deviceReady)
                 }
             }
         }
@@ -606,8 +644,8 @@ struct HomeView: View {
                 .foregroundStyle(.white.opacity(0.82))
                 .fixedSize(horizontal: false, vertical: true)
 
-            if !watchReady {
-                Text("trial.watch_required")
+            if !deviceReady {
+                Text(trialWatchRequiredMessage)
                     .font(AppTheme.bodyFont(12))
                     .foregroundStyle(.white.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1300,7 +1338,7 @@ struct HomeView: View {
     }
 
     private func beginEditingPreset(index: Int) {
-        guard watchReady else { return }
+        guard deviceReady else { return }
         guard store.presets.indices.contains(index) else { return }
         editingPresetIndex = index
         editingMinutesInput = String(max(1, store.presets[index] / 60))
@@ -1335,6 +1373,7 @@ struct HomeView: View {
 
     private func syncPresetStateToWatch() {
         WatchSyncManager.shared.sendPresets(store.presets, selectedPresetSeconds: store.selectedPresetSeconds)
+        syncGarminConfiguration()
     }
 
     private func syncHeartRateAlertStateToWatch() {
@@ -1343,6 +1382,21 @@ struct HomeView: View {
 
     private func syncTemperatureUnitToWatch() {
         WatchSyncManager.shared.sendTemperatureUnit(store.temperatureUnit)
+        syncGarminConfiguration()
+    }
+
+    private func syncGarminConfiguration() {
+        let sauna = store.environmentalDefaults(for: .sauna)
+        let steam = store.environmentalDefaults(for: .steamRoom)
+        GarminCompanionManager.shared.sendConfiguration(
+            presets: store.presets,
+            selectedPresetSeconds: store.selectedPresetSeconds,
+            temperatureUnit: store.temperatureUnit,
+            saunaTemperatureCelsius: sauna.temperatureCelsius,
+            saunaHumidityPercent: sauna.humidityPercent,
+            steamTemperatureCelsius: steam.temperatureCelsius,
+            steamHumidityPercent: steam.humidityPercent
+        )
     }
 
     private func scheduleWatchInstallReminderIfNeeded() {
