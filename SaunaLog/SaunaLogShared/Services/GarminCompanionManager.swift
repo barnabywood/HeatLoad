@@ -29,6 +29,8 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
 #if canImport(ConnectIQ) && !targetEnvironment(simulator)
     private let connectIQ = ConnectIQ.sharedInstance()!
     private var devices: [IQDevice] = []
+    private var deviceStatuses: [String: IQDeviceStatus] = [:]
+    private var deviceInstallation: [String: Bool] = [:]
 #endif
 
     private override init() {
@@ -57,14 +59,17 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
 
     public func refresh() {
 #if canImport(ConnectIQ) && !targetEnvironment(simulator)
-        guard let device = devices.first else { return }
-        refreshAppStatus(for: device)
+        for device in devices {
+            deviceStatuses[device.uuid.uuidString] = connectIQ.getDeviceStatus(device)
+            refreshAppStatus(for: device)
+        }
+        publishDeviceState()
 #endif
     }
 
     public func installOrConnect() {
 #if canImport(ConnectIQ) && !targetEnvironment(simulator)
-        guard let device = devices.first else {
+        guard let device = preferredDevice else {
             requestDeviceSelection()
             return
         }
@@ -83,12 +88,10 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
               let device = selected.first else { return }
 
         devices = selected
-        deviceName = device.friendlyName
+        deviceName = selected.map(\.friendlyName).joined(separator: ", ")
         hasSelectedDevice = true
         saveDevices(selected)
-        connectIQ.register(forDeviceEvents: device, delegate: self)
-        registerAppMessages(for: device)
-        refreshAppStatus(for: device)
+        register(selected)
 #else
         _ = url
 #endif
@@ -96,8 +99,6 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
 
     public func sendEntitlement(sessionsCompleted: Int, hasUnlocked: Bool) {
 #if canImport(ConnectIQ) && !targetEnvironment(simulator)
-        guard let device = devices.first else { return }
-        let app = IQApp(uuid: Self.appUUID, store: Self.storeUUID, device: device)
         let message: [String: Any] = [
             "type": "saunaLog.entitlement",
             "authorized": true,
@@ -105,10 +106,42 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
             "sessionsCompleted": sessionsCompleted,
             "freeSessionLimit": 3
         ]
-        connectIQ.sendMessage(message, to: app, progress: nil) { _ in }
+        send(message, to: devices)
 #else
         _ = sessionsCompleted
         _ = hasUnlocked
+#endif
+    }
+
+    public func sendConfiguration(
+        presets: [Int],
+        selectedPresetSeconds: Int,
+        temperatureUnit: TemperatureUnit,
+        saunaTemperatureCelsius: Double,
+        saunaHumidityPercent: Double,
+        steamTemperatureCelsius: Double,
+        steamHumidityPercent: Double
+    ) {
+#if canImport(ConnectIQ) && !targetEnvironment(simulator)
+        let message: [String: Any] = [
+            "type": "saunaLog.configuration",
+            "presets": presets,
+            "selectedPresetSeconds": selectedPresetSeconds,
+            "temperatureUnit": temperatureUnit.rawValue,
+            "saunaTemperatureCelsius": saunaTemperatureCelsius,
+            "saunaHumidityPercent": saunaHumidityPercent,
+            "steamTemperatureCelsius": steamTemperatureCelsius,
+            "steamHumidityPercent": steamHumidityPercent
+        ]
+        send(message, to: devices)
+#else
+        _ = presets
+        _ = selectedPresetSeconds
+        _ = temperatureUnit
+        _ = saunaTemperatureCelsius
+        _ = saunaHumidityPercent
+        _ = steamTemperatureCelsius
+        _ = steamHumidityPercent
 #endif
     }
 
@@ -127,22 +160,52 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
                 ofClasses: [NSArray.self, IQDevice.self],
                 from: data
               ) as? [IQDevice],
-              let device = restored.first else {
+              !restored.isEmpty else {
             hasSelectedDevice = false
             return
         }
 
-        devices = restored
-        deviceName = device.friendlyName
-        hasSelectedDevice = true
-        connectIQ.register(forDeviceEvents: device, delegate: self)
-        registerAppMessages(for: device)
-        refreshAppStatus(for: device)
+        register(restored)
     }
 
     private func registerAppMessages(for device: IQDevice) {
         let app = IQApp(uuid: Self.appUUID, store: Self.storeUUID, device: device)
         connectIQ.register(forAppMessages: app, delegate: self)
+    }
+
+    private var preferredDevice: IQDevice? {
+        devices.first(where: { deviceStatuses[$0.uuid.uuidString] == .connected }) ?? devices.first
+    }
+
+    private func register(_ selected: [IQDevice]) {
+        devices = selected
+        saveDevices(selected)
+        for device in selected {
+            let key = device.uuid.uuidString
+            connectIQ.register(forDeviceEvents: device, delegate: self)
+            registerAppMessages(for: device)
+            deviceStatuses[key] = connectIQ.getDeviceStatus(device)
+            refreshAppStatus(for: device)
+        }
+        publishDeviceState()
+    }
+
+    private func publishDeviceState() {
+        let connected = devices.contains { deviceStatuses[$0.uuid.uuidString] == .connected }
+        let installed = devices.contains { deviceInstallation[$0.uuid.uuidString] == true }
+        Task { @MainActor [weak self] in
+            self?.isAvailable = connected
+            self?.isAppInstalled = installed
+            self?.hasSelectedDevice = !(self?.devices.isEmpty ?? true)
+            self?.deviceName = self?.devices.map(\.friendlyName).joined(separator: ", ")
+        }
+    }
+
+    private func send(_ message: [String: Any], to devices: [IQDevice]) {
+        for device in devices {
+            let app = IQApp(uuid: Self.appUUID, store: Self.storeUUID, device: device)
+            connectIQ.sendMessage(message, to: app, progress: nil) { _ in }
+        }
     }
 #endif
 
@@ -152,7 +215,8 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
         connectIQ.getAppStatus(app) { [weak self] status in
             let installed = status?.isInstalled ?? false
             Task { @MainActor [weak self] in
-                self?.isAppInstalled = installed
+                self?.deviceInstallation[device.uuid.uuidString] = installed
+                self?.publishDeviceState()
             }
         }
     }
@@ -162,8 +226,9 @@ public final class GarminCompanionManager: NSObject, ObservableObject {
 #if canImport(ConnectIQ) && !targetEnvironment(simulator)
 extension GarminCompanionManager: IQDeviceEventDelegate, IQAppMessageDelegate {
     public func deviceStatusChanged(_ device: IQDevice, status: IQDeviceStatus) {
+        deviceStatuses[device.uuid.uuidString] = status
         Task { @MainActor [weak self] in
-            self?.isAvailable = status == .connected
+            self?.publishDeviceState()
         }
     }
 
