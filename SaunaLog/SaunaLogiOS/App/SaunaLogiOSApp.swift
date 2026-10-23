@@ -89,6 +89,7 @@ struct SaunaLogiOSApp: App {
                     sessionsCompleted: trial.sessionsCompleted,
                     hasUnlocked: trial.hasUnlocked
                 )
+                syncGarminConfiguration()
 
                 do {
                     try await health.requestAuthorization()
@@ -113,6 +114,7 @@ struct SaunaLogiOSApp: App {
                         sessionsCompleted: trial.sessionsCompleted,
                         hasUnlocked: trial.hasUnlocked
                     )
+                    syncGarminConfiguration()
                 }
             }
             .onChange(of: trial.sessionsCompleted) { _, _ in
@@ -135,6 +137,20 @@ struct SaunaLogiOSApp: App {
             sessionsCompleted: trial.sessionsCompleted,
             lifetimeSessionsCompleted: trial.lifetimeSessionsCompleted,
             hasUnlocked: trial.hasUnlocked
+        )
+    }
+
+    private func syncGarminConfiguration() {
+        let sauna = store.environmentalDefaults(for: .sauna)
+        let steam = store.environmentalDefaults(for: .steamRoom)
+        GarminCompanionManager.shared.sendConfiguration(
+            presets: store.presets,
+            selectedPresetSeconds: store.selectedPresetSeconds,
+            temperatureUnit: store.temperatureUnit,
+            saunaTemperatureCelsius: sauna.temperatureCelsius,
+            saunaHumidityPercent: sauna.humidityPercent,
+            steamTemperatureCelsius: steam.temperatureCelsius,
+            steamHumidityPercent: steam.humidityPercent
         )
     }
 }
