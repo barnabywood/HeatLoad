@@ -163,17 +163,25 @@ public final class WatchSyncManager: NSObject, ObservableObject {
             Keys.selectedPresetSeconds: selectedPresetSeconds
         ]
 
+        // Keep the latest configuration as durable state even when the Watch is
+        // currently reachable. A reachable session can still transition to an
+        // inactive/suspended state between this check and sendMessage, so the
+        // application context is the reliable eventual-delivery path.
+        do {
+            var context = session.applicationContext
+            context[Keys.presetSeconds] = presetSeconds
+            context[Keys.selectedPresetSeconds] = selectedPresetSeconds
+            try session.updateApplicationContext(context)
+        } catch {
+            // The immediate message or queued user info below may still deliver.
+        }
+
         if session.isReachable {
-            session.sendMessage(message, replyHandler: nil) { _ in }
-        } else {
-            do {
-                var context = session.applicationContext
-                context[Keys.presetSeconds] = presetSeconds
-                context[Keys.selectedPresetSeconds] = selectedPresetSeconds
-                try session.updateApplicationContext(context)
-            } catch {
-                // Intentionally ignored for starter template.
+            session.sendMessage(message, replyHandler: nil) { [weak self] _ in
+                self?.session.transferUserInfo(message)
             }
+        } else {
+            session.transferUserInfo(message)
         }
     }
 
