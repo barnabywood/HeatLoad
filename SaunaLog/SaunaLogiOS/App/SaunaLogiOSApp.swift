@@ -12,6 +12,8 @@ struct SaunaLogiOSApp: App {
     private let debugRootBounds = false
 
     init() {
+        DiagnosticsManager.shared.start()
+        AnalyticsManager.shared.start()
         let trial = TrialManager()
         _trial = StateObject(wrappedValue: trial)
         _purchase = StateObject(wrappedValue: PurchaseManager(trialManager: trial))
@@ -33,13 +35,17 @@ struct SaunaLogiOSApp: App {
             .environmentObject(purchase)
             .environmentObject(store)
             .task {
+                DiagnosticLog.shared.record("Main screen appeared")
                 WatchSyncManager.shared.activate()
                 GarminCompanionManager.shared.activate()
                 WatchSyncManager.shared.onSessionReceived = { session in
                     store.addSession(session)
+                    AnalyticsManager.shared.capture("session_received", properties: ["watch_type": "apple_watch"])
                 }
-                GarminCompanionManager.shared.onSessionReceived = { session in
+                GarminCompanionManager.shared.onSessionReceived = { session, reportedSessionsCompleted in
                     store.addSession(session)
+                    AnalyticsManager.shared.capture("session_received", properties: ["watch_type": "garmin"])
+                    trial.recordGarminSession(reportedSessionsCompleted: reportedSessionsCompleted)
                     Task { @MainActor in
                         do {
                             try await health.requestAuthorization()
@@ -103,9 +109,11 @@ struct SaunaLogiOSApp: App {
                 GarminCompanionManager.shared.handleOpenURL(url)
             }
             .onChange(of: scenePhase) { _, phase in
+                DiagnosticLog.shared.record("Scene phase: \(String(describing: phase))")
                 guard phase == .active else { return }
                 SaunaLogLocalNotificationManager.shared.scheduleMonthlyInsightsNotifications()
                 WatchSyncManager.shared.activate()
+                GarminCompanionManager.shared.refresh()
                 Task {
                     await purchase.refreshEntitlements()
                     syncTrialStateToWatch()
@@ -160,6 +168,8 @@ private struct RootScaffold<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsLaunchSplash = true
+    @AppStorage("ios.hasSeenFirstOpenTips") private var hasSeenFirstOpenTips = false
+    @State private var showsFirstOpenTips = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -192,6 +202,16 @@ private struct RootScaffold<Content: View>: View {
             if phase == .active {
                 showsLaunchSplash = true
             }
+        }
+        .fullScreenCover(isPresented: $showsFirstOpenTips) {
+            FirstOpenTipsView {
+                hasSeenFirstOpenTips = true
+                showsFirstOpenTips = false
+            }
+        }
+        .onChange(of: showsLaunchSplash) { _, isShowing in
+            guard !isShowing, !hasSeenFirstOpenTips else { return }
+            showsFirstOpenTips = true
         }
     }
 }

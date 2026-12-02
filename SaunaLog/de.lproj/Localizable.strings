@@ -79,7 +79,7 @@
 "support.section_title" = "Support";
 "support.send_idea" = "Idee senden";
 "support.settings_button" = "Einstellungen";
-"support.sync_unlock_watch" = "Freischaltung mit Watch synchronisieren";
+"support.sync_unlock_watch" = "Uhr synchronisieren";
 "support.view" = "Ansehen";
 "support.version_format" = "Version %@ (%@)";
 "support.watch_tip.apple" = "Apple Watch: Sauna Log nach Hinweisen schneller öffnen: Watch-App auf dem iPhone > Allgemein > Zur Uhr zurück > Sauna Log.";
@@ -166,9 +166,11 @@
 
 "temperature.unit.celsius" = "Celsius";
 "temperature.unit.fahrenheit" = "Fahrenheit";
-"settings.temperature_unit.title" = "Zwischen Celsius und Fahrenheit wählen";
-"settings.temperature_unit.subtitle" = "Temperaturanzeige auf iPhone und Apple Watch.";
+"settings.temperature_unit.title" = "Temperatureinheit";
+"settings.temperature_unit.subtitle" = "Auf Smartphone und Uhr.";
 
-"garmin.connect_watch" = "Garmin-Uhr verbinden";
+"garmin.connect_watch" = "Garmin verbinden";
 "garmin.install_app" = "Garmin-App installieren";
 "garmin.sync_unlock" = "Freischaltung mit Garmin synchronisieren";
+
+"garmin.choose_watch" = "Uhr wechseln";

@@ -79,7 +79,7 @@
 "support.section_title" = "サポート";
 "support.send_idea" = "アイデアを送信";
 "support.settings_button" = "設定";
-"support.sync_unlock_watch" = "解除状態をWatchへ同期";
+"support.sync_unlock_watch" = "ウォッチを同期";
 "support.view" = "表示";
 "support.version_format" = "バージョン %@ (%@)";
 "support.watch_tip.apple" = "Apple Watch: アラート後に戻りやすくするには、iPhoneのWatchアプリ > 一般 > 時計に戻る > Sauna Log。";
@@ -166,5 +166,9 @@
 
 "temperature.unit.celsius" = "摂氏";
 "temperature.unit.fahrenheit" = "華氏";
-"settings.temperature_unit.title" = "摂氏と華氏を選択";
-"settings.temperature_unit.subtitle" = "iPhoneとApple Watchの温度表示。";
+"settings.temperature_unit.title" = "温度単位";
+"settings.temperature_unit.subtitle" = "iPhoneとウォッチに適用。";
+
+"garmin.connect_watch" = "Garminに接続";
+
+"garmin.choose_watch" = "ウォッチを変更";

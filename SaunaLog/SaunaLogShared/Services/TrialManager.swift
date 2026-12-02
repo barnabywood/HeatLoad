@@ -59,6 +59,19 @@ public final class TrialManager: ObservableObject {
         persistSessions()
     }
 
+    /// Records a session completed on Garmin using the watch's cumulative count.
+    public func recordGarminSession(reportedSessionsCompleted: Int?) {
+        lifetimeSessionsCompleted += 1
+        persistLifetime()
+        guard !hasUnlocked else { return }
+        if let reportedSessionsCompleted {
+            sessionsCompleted = max(sessionsCompleted, reportedSessionsCompleted)
+        } else {
+            sessionsCompleted += 1
+        }
+        persistSessions()
+    }
+
     public func syncFromPeer(
         sessionsCompleted peerCompleted: Int,
         lifetimeSessionsCompleted peerLifetimeCompleted: Int,

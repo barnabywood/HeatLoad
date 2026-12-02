@@ -79,7 +79,7 @@
 "support.section_title" = "Tuki";
 "support.send_idea" = "Lähetä idea";
 "support.settings_button" = "Asetukset";
-"support.sync_unlock_watch" = "Synkronoi avaus kelloon";
+"support.sync_unlock_watch" = "Synkronoi kello";
 "support.view" = "Näytä";
 "support.version_format" = "Versio %@ (%@)";
 "support.watch_tip.apple" = "Apple Watch: Palaa ilmoituksista nopeammin iPhonen Watch-apissa: Yleiset > Palaa kellotauluun > Sauna Log.";
@@ -166,5 +166,9 @@
 
 "temperature.unit.celsius" = "Celsius";
 "temperature.unit.fahrenheit" = "Fahrenheit";
-"settings.temperature_unit.title" = "Valitse Celsius tai Fahrenheit";
-"settings.temperature_unit.subtitle" = "Lämpötilan näyttö iPhonessa ja Apple Watchissa.";
+"settings.temperature_unit.title" = "Lämpötilayksikkö";
+"settings.temperature_unit.subtitle" = "Puhelimessa ja kellossa.";
+
+"garmin.connect_watch" = "Yhdistä Garmin";
+
+"garmin.choose_watch" = "Vaihda kello";

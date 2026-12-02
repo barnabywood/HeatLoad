@@ -79,7 +79,7 @@
 "support.section_title" = "Support";
 "support.send_idea" = "Stuur idee";
 "support.settings_button" = "Instellingen";
-"support.sync_unlock_watch" = "Sync ontgrendeling naar Watch";
+"support.sync_unlock_watch" = "Horloge synchroniseren";
 "support.view" = "Bekijk";
 "support.version_format" = "Versie %@ (%@)";
 "support.watch_tip.apple" = "Apple Watch: sneller terug na meldingen via de Watch-app op iPhone > Algemeen > Terug naar klok > Sauna Log.";
@@ -166,5 +166,9 @@
 
 "temperature.unit.celsius" = "Celsius";
 "temperature.unit.fahrenheit" = "Fahrenheit";
-"settings.temperature_unit.title" = "Kies Celsius of Fahrenheit";
-"settings.temperature_unit.subtitle" = "Temperatuurweergave op iPhone en Apple Watch.";
+"settings.temperature_unit.title" = "Temperatuureenheid";
+"settings.temperature_unit.subtitle" = "Op telefoon en horloge.";
+
+"garmin.connect_watch" = "Garmin verbinden";
+
+"garmin.choose_watch" = "Ander horloge";

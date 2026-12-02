@@ -1,12 +1,12 @@
-Heat Load Privacy Policy
-Effective date: 12 Feb 2026
-App: Heat Load
+Sauna Log Privacy Policy
+Effective date: 2 December 2026
+App: Sauna Log
 Developer contact: app.inventory.me@gmail.com
 
-Heat Load helps users track sauna and steam room sessions from Apple Watch, including duration, heart rate, and optional cold shower logging.
+Sauna Log helps users track sauna and steam room sessions from Apple Watch or compatible Garmin watches, including duration, heart rate, and optional cold shower logging.
 
 1. Information We Collect
-Heat Load may process the following information:
+Sauna Log may process the following information:
 
 Session details you create:
 Heat activity type (Sauna or Steam Room)
@@ -24,7 +24,7 @@ Writing eligible workout/session information to Apple Health
 Syncing session and trial/unlock state between Apple Watch and iPhone for your own use
 Enabling app purchase/unlock status
 3. Health Data and Apple Health
-If you grant Health permissions, Heat Load reads and/or writes data through Apple HealthKit solely to support session tracking features.
+If you grant Health permissions, Sauna Log reads and/or writes data through Apple HealthKit solely to support session tracking features.
 
 Health data is used only for app functionality you request.
 We do not sell Health data.
@@ -32,13 +32,13 @@ We do not use Health data for advertising.
 You can revoke Health permissions at any time in the Health app and iOS/watchOS settings.
 
 4. Data Storage
-Heat Load stores data primarily on your device(s).
+Sauna Log stores data primarily on your device(s).
 Some session and app-state information may sync between your paired iPhone and Apple Watch using Apple’s device connectivity frameworks.
 
 We do not operate our own cloud backend for personal data storage at this time.
 
 5. Purchases
-Heat Load offers a free trial and an in-app purchase to unlock unlimited use.
+Sauna Log offers a free trial and an in-app purchase to unlock unlimited use.
 Purchase processing is handled by Apple via the App Store and StoreKit.
 
 We do not receive your full payment card details.
@@ -47,7 +47,7 @@ We do not receive your full payment card details.
 We do not sell your personal data.
 We do not share your personal data with third parties for targeted advertising.
 
-Data may be processed by Apple services required to run the app (e.g., HealthKit, StoreKit, Watch/iPhone connectivity).
+Data may be processed by Apple services required to run the app (e.g., HealthKit, StoreKit, Watch/iPhone connectivity). Limited app analytics are processed by PostHog as described above.
 
 7. Retention and Deletion
 Because data is stored on your devices, you control deletion by:
@@ -57,7 +57,7 @@ Removing app permissions
 Uninstalling the app and deleting associated data
 Managing Apple Health records in the Health app
 8. Children’s Privacy
-Heat Load is not directed to children under 13 (or the equivalent minimum age in your jurisdiction), and we do not knowingly collect personal information from children.
+Sauna Log is not directed to children under 13 (or the equivalent minimum age in your jurisdiction), and we do not knowingly collect personal information from children.
 
 9. Your Choices
 You can:

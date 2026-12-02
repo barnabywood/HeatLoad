@@ -1,5 +1,5 @@
 {
-  "originHash" : "8546cec043655f015797511747e9dcac32fc6a266541bb73e85a63ae4956b656",
+  "originHash" : "c6052c2138e63563737805dbbea6e7fd230dc2ba509c417a8d7ba016dcc5bb74",
   "pins" : [
     {
       "identity" : "connectiq-companion-app-sdk-ios",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "f0d29ff691d700a132d86205ed9bb091e336c2f7",
         "version" : "1.8.0"
+      }
+    },
+    {
+      "identity" : "posthog-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/PostHog/posthog-ios.git",
+      "state" : {
+        "revision" : "1dae970bf8d506a72b9d8207a9deb6a297e170f8",
+        "version" : "4.2.2"
       }
     }
   ],

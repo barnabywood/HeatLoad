@@ -79,11 +79,11 @@
 "support.section_title" = "Support";
 "support.send_idea" = "Send idea";
 "support.settings_button" = "Settings";
-"support.sync_unlock_watch" = "Sync Unlock to Watch";
+"support.sync_unlock_watch" = "Sync watch";
 "support.view" = "View";
 "support.version_format" = "Version %@ (%@)";
-"support.watch_tip.apple" = "Apple Watch: keep Sauna Log available after alerts in Watch app on iPhone > General > Return to Clock > Sauna Log.";
-"support.watch_tip.garmin" = "Garmin: install Sauna Log from Garmin Connect IQ, then open it once while your iPhone is nearby.";
+"support.watch_tip.apple" = "Return to Clock → Sauna Log in the iPhone Watch app keeps sessions handy.";
+"support.watch_tip.garmin" = "Open Sauna Log on your watch, then tap Sync watch.";
 "support.watch_tip.title" = "Watch Tip";
 "timer.edit.alert_title" = "Edit Timer";
 "timer.edit.message" = "Set the timer length in minutes.";
@@ -166,9 +166,45 @@
 
 "temperature.unit.celsius" = "Celsius";
 "temperature.unit.fahrenheit" = "Fahrenheit";
-"settings.temperature_unit.title" = "Choose between Celsius and Fahrenheit";
-"settings.temperature_unit.subtitle" = "Temperature display on iPhone and Apple Watch.";
+"settings.temperature_unit.title" = "Temperature units";
+"settings.temperature_unit.subtitle" = "On phone and watch.";
 
-"garmin.connect_watch" = "Connect Garmin watch";
+"garmin.connect_watch" = "Connect Garmin";
 "garmin.install_app" = "Install Garmin app";
 "garmin.sync_unlock" = "Sync unlock to Garmin";
+
+"garmin.choose_watch" = "Change watch";
+"garmin.status.choose" = "Choose your watch in Garmin Connect, then return to Sauna Log.";
+"garmin.status.connecting" = "Connecting. Open Sauna Log on your watch.";
+"garmin.status.selection_failed" = "Garmin Connect did not return a watch. Tap Connect Garmin watch to try again.";
+"garmin.status.no_selection" = "No Garmin watch was selected. Tap Connect Garmin watch to try again.";
+"garmin.status.sent" = "Sent to watch; awaiting activation confirmation.";
+"garmin.status.retry" = "Open Sauna Log on your watch, then tap Sync watch.";
+"garmin.status.install_connect" = "Install Garmin Connect on this iPhone and pair your watch there, then tap Connect Garmin watch again.";
+"garmin.status.disconnected" = "Watch disconnected. Check Bluetooth and keep it nearby.";
+
+"diagnostics.title" = "Diagnostic report";
+"diagnostics.description" = "Share this report with Sauna Log support to help investigate a problem. You can review the report before sending it.";
+"diagnostics.privacy" = "Includes app version, iOS version, connection events and Apple crash diagnostics when available. Does not include sauna history, heart rate, purchase receipts or account details. Nothing is sent automatically. Apple crash reports may arrive after a later launch.";
+"diagnostics.email" = "Email report to support";
+"diagnostics.share" = "Share diagnostic report";
+"diagnostics.preview" = "Review report";
+"diagnostics.export_failed" = "Could not prepare the report. Please try again.";
+"diagnostics.mail_failed" = "Mail could not send the report. Try Share diagnostic report instead.";
+
+"diagnostics.close" = "Close";
+"diagnostics.privacy_title" = "You control what is shared";
+"diagnostics.preview_note" = "Preview shows up to 24,000 characters. The attachment contains the complete report.";
+
+"garmin.status.activated" = "Watch activated.";
+
+"first_open.title" = "Sauna Log";
+"first_open.skip" = "Skip";
+"first_open.next" = "Next";
+"first_open.done" = "Start logging";
+"first_open.tips.start.title" = "Start a session";
+"first_open.tips.start.body" = "Choose Sauna or Steam Room, then start the timer. Your presets and heat settings are ready to use.";
+"first_open.tips.watch.title" = "Use your watch";
+"first_open.tips.watch.body" = "The Apple Watch app is included with your iPhone download. Garmin users also need the free Sauna Log companion from Connect IQ.";
+"first_open.tips.progress.title" = "Review your progress";
+"first_open.tips.progress.body" = "Sessions, heart rate, calories and history come back to your iPhone so you can see your practice over time.";

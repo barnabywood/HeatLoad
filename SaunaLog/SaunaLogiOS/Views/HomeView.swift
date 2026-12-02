@@ -52,6 +52,8 @@ struct HomeView: View {
     @State private var editingPresetIndex: Int?
     @State private var editingMinutesInput = ""
     @State private var showingSupport = false
+    @State private var diagnosticReport: DiagnosticReport?
+    @State private var diagnosticError: String?
     @State private var showingInsights = false
     @State private var selectedInsightScale: InsightScale = .month
     @State private var selectedInsightOffset = 0
@@ -131,7 +133,10 @@ struct HomeView: View {
     private var configuredRootPage: some View {
         let page = AnyView(rootPage)
         let framed = AnyView(page.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top))
-        let appeared = AnyView(framed.onAppear { handleHomeAppear() })
+        let diagnostics = AnyView(framed.sheet(item: $diagnosticReport) { report in
+            DiagnosticReportView(report: report)
+        })
+        let appeared = AnyView(diagnostics.onAppear { handleHomeAppear() })
         let trialChanged = AnyView(appeared.onChange(of: trial.lifetimeSessionsCompleted) { _, _ in handleTrialLifetimeChange() })
         let unlockChanged = AnyView(trialChanged.onChange(of: trial.hasUnlocked) { _, _ in handleTrialUnlockChange() })
         let presetsChanged = AnyView(unlockChanged.onChange(of: store.presets) { _, _ in handlePresetChange() })
@@ -202,6 +207,9 @@ struct HomeView: View {
 
     private func handleTrialLifetimeChange() {
         maybePromptForReview()
+        if !trial.canStartSession && !trial.hasUnlocked {
+            AnalyticsManager.shared.capture("trial_limit_reached")
+        }
         syncTrialStateToWatch()
     }
 
@@ -220,6 +228,9 @@ struct HomeView: View {
     }
 
     private func handleTrialUnlockChange() {
+        if trial.hasUnlocked {
+            AnalyticsManager.shared.capture("unlock_completed")
+        }
         syncTrialStateToWatch()
     }
 
@@ -705,6 +716,7 @@ struct HomeView: View {
     private var unlockButton: some View {
         Button("trial.unlock_now") {
             softTap()
+            AnalyticsManager.shared.capture("unlock_started")
             purchase.clearLastError()
             Task {
                 if let product = purchase.products.first {
@@ -724,6 +736,7 @@ struct HomeView: View {
     private var restoreButton: some View {
         Button("trial.restore_purchase") {
             softTap()
+            AnalyticsManager.shared.capture("restore_purchase_started")
             Task {
                 await purchase.restore()
                 syncTrialStateToWatch()
@@ -753,6 +766,11 @@ struct HomeView: View {
                 Task {
                     await purchase.refreshEntitlements()
                     syncTrialStateToWatch()
+                    WatchSyncManager.shared.sendPresets(store.presets, selectedPresetSeconds: store.selectedPresetSeconds)
+                    WatchSyncManager.shared.sendTemperatureUnit(store.temperatureUnit)
+                    garmin.sendEntitlement(sessionsCompleted: trial.sessionsCompleted, hasUnlocked: trial.hasUnlocked)
+                    syncGarminConfiguration()
+                    garmin.refresh()
                 }
             } label: {
                 HStack {
@@ -760,7 +778,7 @@ struct HomeView: View {
                         .font(AppTheme.accentFont(14))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Image(systemName: "applewatch.radiowaves.left.and.right")
+                    Image(systemName: "arrow.triangle.2.circlepath")
                         .foregroundStyle(AppTheme.steam)
                 }
                 .padding(10)
@@ -771,11 +789,12 @@ struct HomeView: View {
 
             Button {
                 softTap()
-                garmin.installOrConnect()
+                AnalyticsManager.shared.capture("garmin_connect_started")
+                garmin.requestDeviceSelection()
             } label: {
                 HStack {
                     Text(garmin.hasSelectedDevice
-                         ? (garmin.isAppInstalled ? L10n.string("garmin.sync_unlock") : L10n.string("garmin.install_app"))
+                         ? L10n.string("garmin.choose_watch")
                          : L10n.string("garmin.connect_watch"))
                         .font(AppTheme.accentFont(14))
                         .fixedSize(horizontal: false, vertical: true)
@@ -788,15 +807,38 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
 
+            if let connectionMessage = garmin.connectionMessage {
+                Text(connectionMessage)
+                    .font(AppTheme.bodyFont(12))
+                    .foregroundStyle(.white.opacity(0.88))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+
+            Button {
+                do {
+                    diagnosticReport = DiagnosticReport(url: try DiagnosticsManager.shared.makeReport())
+                    diagnosticError = nil
+                } catch {
+                    diagnosticError = L10n.string("diagnostics.export_failed")
+                }
+            } label: {
+                Label(L10n.string("diagnostics.share"), systemImage: "doc.text.magnifyingglass")
+                    .font(AppTheme.accentFont(14))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            if let diagnosticError {
+                Text(diagnosticError).font(AppTheme.bodyFont(12)).foregroundStyle(.white)
+            }
+
             VStack(alignment: .leading, spacing: 4) {
                 Text("support.watch_tip.title")
                     .font(AppTheme.accentFont(13))
                     .foregroundStyle(.white)
-                Text("support.watch_tip.apple")
-                    .font(AppTheme.bodyFont(12))
-                    .foregroundStyle(.white.opacity(0.82))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("support.watch_tip.garmin")
+                Text(garmin.hasSelectedDevice ? "support.watch_tip.garmin" : "support.watch_tip.apple")
                     .font(AppTheme.bodyFont(12))
                     .foregroundStyle(.white.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)

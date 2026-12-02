@@ -1,12 +1,12 @@
 # Sauna Log Datenschutzerklärung
 
-Gültig ab: 8. Mai 2026
+Gültig ab: 2. Dezember 2026
 
 App: Sauna Log
 
 Kontakt zum Entwickler: app.inventory.me@gmail.com
 
-Sauna Log hilft Nutzerinnen und Nutzern dabei, Sauna- und Dampfbad-Sitzungen mit der Apple Watch zu erfassen. Dazu gehören Dauer, Herzfrequenz, Kalorienwerte und die optionale Protokollierung einer kalten Dusche.
+Sauna Log hilft Nutzerinnen und Nutzern dabei, Sauna- und Dampfbad-Sitzungen mit der Apple Watch oder kompatiblen Garmin-Uhren zu erfassen. Dazu gehören Dauer, Herzfrequenz, Kalorienwerte und die optionale Protokollierung einer kalten Dusche.
 
 ## 1. Welche Informationen wir verarbeiten
 
@@ -33,6 +33,10 @@ Wir verwenden Informationen nur, um die Kernfunktionen der App bereitzustellen, 
 - Schreiben geeigneter Workout- oder Sitzungsinformationen in Apple Health
 - Synchronisieren von Sitzungen, Timer-Voreinstellungen, Herzfrequenz-Hinweisen sowie Test- oder Freischaltstatus zwischen Apple Watch und iPhone für deine eigene Nutzung
 - Aktivieren und Prüfen des In-App-Kauf- beziehungsweise Freischaltstatus
+
+### App-Analyse
+
+Die iPhone-App verwendet PostHog, einen in der EU gehosteten Analysedienst, um die Nutzung von Funktionen zu verstehen und die App zu verbessern. Gesendet werden App-Statusereignisse (zum Beispiel wenn die App geöffnet oder aktualisiert wird) sowie begrenzte Ereignisse wie der Abschluss der Einführung, der Empfang einer Watch-Sitzung (Apple Watch oder Garmin), das Erreichen des Testlimits, der Beginn oder Abschluss eines Kaufs zum Freischalten, der Beginn einer Kaufwiederherstellung und der Beginn einer Garmin-Verbindung. Diese Ereignisse verwenden eine zufällige pseudonyme Kennung und können grundlegende technische Informationen zur App und zum Gerät enthalten. Das Ereignis zum Empfang einer Sitzung enthält nur den Watch-Typ; Analyseereignisse enthalten keine Sitzungsdetails, HealthKit-Daten, Herzfrequenz, Kalorien, Kaufbelege, Namen, E-Mail-Adressen oder Kontodaten. Die Sitzungsaufzeichnung ist deaktiviert. PostHog kann Netzwerkdaten, einschließlich einer IP-Adresse, verarbeiten, um Analyseereignisse zu empfangen.
 
 ## 3. Gesundheitsdaten und Apple Health
 
@@ -66,7 +70,7 @@ Wir verkaufen deine personenbezogenen Daten nicht.
 
 Wir geben deine personenbezogenen Daten nicht an Dritte für zielgerichtete Werbung weiter.
 
-Daten können durch Apple-Dienste verarbeitet werden, die für den Betrieb der App erforderlich sind, zum Beispiel HealthKit, StoreKit sowie die Verbindung zwischen Apple Watch und iPhone.
+Daten können durch Apple-Dienste verarbeitet werden, die für den Betrieb der App erforderlich sind, zum Beispiel HealthKit, StoreKit sowie die Verbindung zwischen Apple Watch und iPhone. Begrenzte Nutzungsanalysen werden wie oben beschrieben durch PostHog verarbeitet.
 
 ## 7. Aufbewahrung und Löschung
 
