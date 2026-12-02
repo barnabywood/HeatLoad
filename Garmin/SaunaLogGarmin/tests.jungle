@@ -1,0 +1,3 @@
+# Use with -f 'monkey.jungle;tests.jungle' to retain per-device resources.
+base.sourcePath = source;tests
+base.resourcePath = resources
