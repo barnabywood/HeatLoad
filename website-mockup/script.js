@@ -1,6 +1,6 @@
 // Send only page paths to PostHog. The first-party config endpoint keeps the project key out of source control.
 function sendWebsiteEvent(event, properties) {
-  fetch('/api/posthog.js', { cache: 'no-store' })
+  fetch('/api/posthog', { cache: 'no-store' })
     .then((response) => response.ok ? response.json() : null)
     .then((config) => {
       if (!config?.token || !config?.host) return;
