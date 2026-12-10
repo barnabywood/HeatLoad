@@ -2,7 +2,7 @@
   "version": 1,
   "include": [
     "/go/*",
-    "/api/posthog.js"
+    "/api/posthog"
   ],
   "exclude": []
 }
