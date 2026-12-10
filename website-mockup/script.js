@@ -1,27 +1,13 @@
-// Send only page paths to PostHog. The first-party config endpoint keeps the project key out of source control.
-function sendWebsiteEvent(event, properties) {
-  fetch('/api/posthog', { cache: 'no-store' })
-    .then((response) => response.ok ? response.json() : null)
-    .then((config) => {
-      if (!config?.token || !config?.host) return;
-      return fetch(config.host + '/capture/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({
-          api_key: config.token,
-          event,
-          distinct_id: 'saunalog-website-aggregate',
-          properties: { '$process_person_profile': false, ...properties },
-        }),
-      });
-    })
-    .catch(() => {});
+// Record page paths through the first-party endpoint; query strings are never sent.
+function sendWebsitePageview() {
+  fetch('/api/posthog', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: JSON.stringify({ event: '$pageview', pathname: window.location.pathname }),
+  }).catch(() => {});
 }
-sendWebsiteEvent('$pageview', {
-  '$current_url': window.location.origin + window.location.pathname,
-  '$pathname': window.location.pathname,
-});
+sendWebsitePageview();
 
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
