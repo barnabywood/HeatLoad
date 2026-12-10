@@ -1,7 +1,7 @@
 const pages = new Set(['/', '/features', '/apple-watch', '/garmin', '/insights', '/faq', '/support', '/sauna-on-apple-watch', '/sauna-calories-apple-watch']);
 const campaigns = new Set(['website_home', 'website_hero', 'website_features', 'website_watch', 'website_garmin', 'website_insights', 'website_faq', 'website_support', 'website_seo', 'website_calories']);
 
-export function onRequest({ request, params, env }) {
+export function onRequest({ request, params, env, ctx }) {
   const store = params.store;
   if (!['iphone', 'garmin'].includes(store)) return new Response('Not found', { status: 404 });
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -22,6 +22,20 @@ export function onRequest({ request, params, env }) {
     // Click requests are not unique people, installations or purchases.
     try {
       env.STORE_CLICKS?.writeDataPoint({ indexes: [store], blobs: [store, page, placement, store === 'iphone' ? campaign : ''], doubles: [1] });
+      const analyticsHost = /^https:\/\/[a-z0-9-]+\.i\.posthog\.com$/.test(env.POSTHOG_API_HOST || '') ? env.POSTHOG_API_HOST : null;
+      if (env.POSTHOG_PROJECT_TOKEN && analyticsHost) {
+        const event = fetch(analyticsHost + '/capture/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            api_key: env.POSTHOG_PROJECT_TOKEN,
+            event: 'store_click',
+            distinct_id: 'saunalog-website-aggregate',
+            properties: { store, page, placement, ...(store === 'iphone' ? { campaign } : {}), $process_person_profile: false }
+          })
+        }).catch(() => {});
+        ctx?.waitUntil?.(event);
+      }
     } catch (error) {
       console.warn('Store click metric unavailable');
     }

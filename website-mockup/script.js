@@ -1,3 +1,15 @@
+// First-party bootstrap; only the page path is sent, without query parameters.
+const analyticsBootstrap = document.createElement('script');
+analyticsBootstrap.src = '/api/posthog.js';
+analyticsBootstrap.async = true;
+analyticsBootstrap.onload = () => {
+  window.posthog?.capture('$pageview', {
+    $current_url: window.location.origin + window.location.pathname,
+    $pathname: window.location.pathname,
+  });
+};
+document.head.appendChild(analyticsBootstrap);
+
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
 const currentPath = window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';

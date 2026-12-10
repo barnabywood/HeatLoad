@@ -62,6 +62,17 @@ ORDER BY clicks DESC
 
 Compare these counts with App Store Connect campaign downloads and purchases. The website cannot observe Garmin installations or in-app purchases directly. Cloudflare zone unique visitors are not the denominator for a reliable app purchase conversion rate.
 
+## Website analytics
+
+PostHog records website page views and store-link clicks in the Sauna Log project. The website SDK is loaded from the first-party `/api/posthog.js` Cloudflare Pages Function, which reads the project key from Cloudflare configuration rather than source control. It uses cookieless mode, disables autocapture and session replay, and sends only the page path for page views. Store-click events are sent by the existing `/go/{iphone,garmin}` redirect function, using the page, store, placement, and (for Apple) campaign values already used for Cloudflare click counts. They use a fixed aggregate distinct ID and do not create user profiles.
+
+Set these variables in the **Production** environment of the Cloudflare Pages project:
+
+- `POSTHOG_PROJECT_TOKEN` — Secret Text containing the Sauna Log project's public PostHog project key.
+- `POSTHOG_API_HOST` — Text set to `https://eu.i.posthog.com`.
+
+The existing Cloudflare Analytics Engine store-click dataset remains available and continues to count handoffs independently.
+
 ## Image delivery
 
 On-page product images use WebP at 640px and 1024px widths. Below-fold images are lazy loaded; hero images load eagerly. The original PNG files are retained for social previews and source artwork, but are not downloaded by the on-page image elements. The 96px WebP icon avoids downloading the large source PNG for the navigation logo.
